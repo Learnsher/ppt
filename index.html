@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Slides + Figma Demo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      padding: 20px;
+      background: #fff;
+      font-family: Arial, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .slides-col { min-width: 200px; flex-shrink: 0; }
+
+    .figma-col {
+      min-width: 120px;
+      flex-shrink: 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    .slides-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      background: #000;
+    }
+
+    .slides-box img {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+
+    .slides-box img.active { opacity: 1; }
+
+    .slide-nav {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 8px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .slide-nav button {
+      pointer-events: auto;
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.45);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.2s;
+      line-height: 1;
+    }
+
+    .slides-box:hover .slide-nav button { opacity: 1; }
+    .slide-nav button:hover { background: rgba(0,0,0,0.7); }
+
+    .slide-dots {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      z-index: 2;
+    }
+
+    .slide-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.4);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .slide-dots span.active { background: #fff; }
+
+    /* Outer clip box — only this is visible */
+    .figma-box {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      background: #000;
+    }
+
+    /* Inner wrapper: oversized iframe scaled down to crop black canvas */
+    .figma-inner {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: top left;
+    }
+
+    .figma-inner iframe {
+      position: absolute;
+      top: 0; left: 0;
+      border: 0;
+    }
+
+    /* Divider */
+    .divider {
+      width: 12px;
+      flex-shrink: 0;
+      cursor: col-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      user-select: none;
+      align-self: stretch;
+    }
+
+    .divider::before {
+      content: '';
+      width: 3px;
+      height: 48px;
+      background: #ccc;
+      border-radius: 3px;
+      transition: background 0.2s;
+    }
+
+    .divider:hover::before,
+    .divider.dragging::before { background: #888; }
+
+    .divider::after {
+      content: '⠿';
+      position: absolute;
+      color: #aaa;
+      font-size: 10px;
+      margin-top: 58px;
+    }
+
+    #drag-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      cursor: col-resize;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wrap" id="wrap">
+
+    <div class="slides-col" id="slidesCol">
+      <div class="slides-box" id="slidesBox">
+        <img src="slide1.png" class="active" alt="Slide 1" />
+        <img src="slide2.png" alt="Slide 2" />
+        <img src="slide3.png" alt="Slide 3" />
+        <img src="slide4.png" alt="Slide 4" />
+        <div class="slide-nav">
+          <button id="prevBtn">&#9664;</button>
+          <button id="nextBtn">&#9654;</button>
+        </div>
+        <div class="slide-dots" id="slideDots">
+          <span class="active"></span><span></span><span></span><span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider" id="divider"></div>
+
+    <div class="figma-col" id="figmaCol">
+      <div class="figma-box" id="figmaBox">
+        <div class="figma-inner" id="figmaInner">
+          <iframe
+            id="figmaIframe"
+            allowfullscreen
+            src="https://www.figma.com/embed?embed_host=share&url=https%3A%2F%2Fwww.figma.com%2Fproto%2Fx4m6doKqIfQWocFxUXj4H9%2FBeauty-Point%3Fpage-id%3D117%253A6647%26node-id%3D117-14296%26p%3Df%26viewport%3D-1604%252C248%252C0.24%26scaling%3Dscale-down-width%26content-scaling%3Dfixed%26starting-point-node-id%3D117%253A14296%26hide-ui%3D1">
+          </iframe>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="drag-overlay"></div>
+
+  <script>
+    const divider    = document.getElementById('divider');
+    const wrap       = document.getElementById('wrap');
+    const slidesCol  = document.getElementById('slidesCol');
+    const figmaCol   = document.getElementById('figmaCol');
+    const figmaBox   = document.getElementById('figmaBox');
+    const figmaInner = document.getElementById('figmaInner');
+    const figmaIframe= document.getElementById('figmaIframe');
+    const overlay    = document.getElementById('drag-overlay');
+
+    /* ── Slide navigation ── */
+    const slides = document.querySelectorAll('#slidesBox img');
+    const dots   = document.querySelectorAll('#slideDots span');
+    let cur = 0;
+
+    function goSlide(i) {
+      slides[cur].classList.remove('active');
+      dots[cur].classList.remove('active');
+      cur = (i + slides.length) % slides.length;
+      slides[cur].classList.add('active');
+      dots[cur].classList.add('active');
+    }
+
+    document.getElementById('prevBtn').addEventListener('click', () => goSlide(cur - 1));
+    document.getElementById('nextBtn').addEventListener('click', () => goSlide(cur + 1));
+    dots.forEach((d, i) => d.addEventListener('click', () => goSlide(i)));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft')  goSlide(cur - 1);
+      if (e.key === 'ArrowRight') goSlide(cur + 1);
+    });
+
+    const PROTO_W     = 375;   // Figma prototype native width
+    const PROTO_H     = 812;   // Figma prototype native height
+    const FIGMA_RATIO = PROTO_W / PROTO_H;
+
+    // Figma renders the prototype centred inside a large canvas.
+    // We render the iframe at a fixed large size, then scale + clip.
+    // IFRAME_W should be wide enough that the prototype is always visible.
+    const IFRAME_W    = 1200;
+    const IFRAME_H    = 900;
+
+    // Black canvas padding Figma adds around the prototype (px at 1x scale).
+    // Tweak these if the crop is slightly off.
+    const PAD_TOP     = 44;   // approx Figma top bar height when hide-ui=1
+    const PAD_LEFT    = (IFRAME_W - PROTO_W) / 2;  // centred horizontally
+
+    const DIVIDER_W   = 12;
+    const MIN_SLIDES  = 300;
+    const MIN_FIGMA_W = 120;
+
+    function applyWidths(slidesW) {
+      const totalW = wrap.offsetWidth;
+      const boxW   = totalW - slidesW - DIVIDER_W;
+      const boxH   = boxW / FIGMA_RATIO;
+
+      // Scale factor: box width / prototype native width
+      const scale  = boxW / PROTO_W;
+
+      slidesCol.style.width  = slidesW + 'px';
+      figmaCol.style.width   = boxW + 'px';
+      figmaBox.style.width   = boxW + 'px';
+      figmaBox.style.height  = boxH + 'px';
+
+      // Size iframe at fixed large dimensions
+      figmaIframe.style.width  = IFRAME_W + 'px';
+      figmaIframe.style.height = IFRAME_H + 'px';
+
+      // Shift inner so prototype top-left aligns with box top-left, then scale
+      figmaInner.style.transform =
+        `translate(${-PAD_LEFT * scale}px, ${-PAD_TOP * scale}px) scale(${scale})`;
+      figmaInner.style.transformOrigin = 'top left';
+      figmaInner.style.width  = IFRAME_W + 'px';
+      figmaInner.style.height = IFRAME_H + 'px';
+    }
+
+    function init() {
+      const totalW  = wrap.offsetWidth;
+      const slidesW = Math.round(totalW * 0.75) - DIVIDER_W;
+      applyWidths(slidesW);
+    }
+
+    init();
+    window.addEventListener('resize', init);
+
+    let dragging = false, startX = 0, startW = 0;
+
+    divider.addEventListener('mousedown', (e) => {
+      dragging = true;
+      startX   = e.clientX;
+      startW   = slidesCol.offsetWidth;
+      divider.classList.add('dragging');
+      overlay.style.display = 'block';
+      e.preventDefault();
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      if (!dragging) return;
+      const delta = e.clientX - startX;
+      const maxW  = wrap.offsetWidth - DIVIDER_W - MIN_FIGMA_W;
+      const newW  = Math.min(maxW, Math.max(MIN_SLIDES, startW + delta));
+      applyWidths(newW);
+    });
+
+    document.addEventListener('mouseup', () => {
+      if (!dragging) return;
+      dragging = false;
+      divider.classList.remove('dragging');
+      overlay.style.display = 'none';
+    });
+  </script>
+</body>
+</html>
